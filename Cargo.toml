@@ -1,6 +1,6 @@
 [package]
 name = "auto-wifi"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 license = "BSD-2-Clause"
 description = "Wi-Fi setup hotspot with a captive portal whenever a Raspberry Pi has no network"
