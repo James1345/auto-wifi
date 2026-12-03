@@ -15,7 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     environment: github-pages
     steps:
-      - uses: actions/checkout@v4
+      # not actions/checkout: it can't fetch this repo's sha256 commit ids
+      - run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
       - run: rustup target add aarch64-unknown-linux-musl arm-unknown-linux-musleabihf
       - run: cargo install cargo-deb --locked
       - run: cargo test
