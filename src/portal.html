@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect to Wi-Fi</title>
+<style>
+  :root { --bg: #f2f4f7; --card: #fff; --text: #1d2433; --muted: #5b6475; --accent: #2563eb; --bad: #b91c1c; --good: #15803d; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111827; --card: #1f2937; --text: #f3f4f6; --muted: #9ca3af; --accent: #60a5fa; --bad: #f87171; --good: #4ade80; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         background: var(--bg); color: var(--text); font: 17px/1.5 system-ui, -apple-system, sans-serif; padding: 16px; }
+  main { background: var(--card); width: 100%; max-width: 420px; padding: 28px 24px; border-radius: 16px;
+         box-shadow: 0 4px 24px rgba(0,0,0,.08); }
+  h1 { margin: 0 0 4px; font-size: 1.5rem; }
+  p { margin: 0 0 20px; color: var(--muted); }
+  label { display: block; font-weight: 600; margin: 16px 0 6px; }
+  select, input, button { width: 100%; font: inherit; padding: 14px; border-radius: 10px; border: 1px solid #c4cad4;
+                          background: var(--card); color: var(--text); }
+  button { margin-top: 24px; background: var(--accent); color: #fff; border: 0; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .6; }
+  #msg { margin-top: 20px; font-weight: 600; }
+  #msg.bad { color: var(--bad); }
+  #msg.good { color: var(--good); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Connect to Wi-Fi</h1>
+  <p>Pick the Wi-Fi network this device should use, then type its password.</p>
+  <form id="f">
+    <label for="ssid">Network</label>
+    <select id="ssid" name="ssid" required>{{OPTIONS}}</select>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="off"
+           placeholder="Leave empty if there isn't one">
+    <button id="go">Join network</button>
+  </form>
+  <div id="msg" role="status" aria-live="polite"></div>
+</main>
+<script>
+  const ASSUME_JOINED_AFTER_MS = 60000; // long enough for a failed attempt to bring the hotspot back
+  const f = document.getElementById('f'), go = document.getElementById('go'), msg = document.getElementById('msg');
+  const say = (text, cls) => { msg.textContent = text; msg.className = cls || ''; };
+
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    const name = f.ssid.value;
+    go.disabled = true;
+    say('Connecting to ' + name + '… Your phone may lose this page for a minute. Please keep it open.');
+    try {
+      const r = await fetch('/connect', { method: 'POST', body: new URLSearchParams(new FormData(f)) });
+      if (!r.ok) throw 0;
+    } catch {
+      go.disabled = false;
+      return say('Something went wrong. Please try again.', 'bad');
+    }
+    const started = Date.now();
+    const poll = async () => {
+      let status = null;
+      try {
+        const r = await fetch('/status', { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(3000) : undefined });
+        status = await r.text();
+      } catch {}
+      if (status && status.startsWith('failed:')) {
+        go.disabled = false;
+        return say(status.slice(7), 'bad');
+      }
+      if (!status && Date.now() - started > ASSUME_JOINED_AFTER_MS) {
+        return say('All done! The device is now connected to ' + name + '. You can close this page.', 'good');
+      }
+      setTimeout(poll, 2000);
+    };
+    setTimeout(poll, 2000);
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+[Unit]
+Description=Offer a Wi-Fi setup hotspot whenever there is no network
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+Type=simple
+# Optional: --ssid NAME --password 8to63chars --callback /usr/local/bin/wifi-state.sh
+ExecStart=/usr/local/bin/auto-wifi --timeout 30
+Restart=on-failure
+# Clean up the hotspot if stopped while it's running
+ExecStopPost=-/usr/bin/nmcli con delete auto-wifi-ap
+ExecStopPost=-/bin/rm -f /etc/NetworkManager/dnsmasq-shared.d/auto-wifi.conf
+
+[Install]
+WantedBy=multi-user.target

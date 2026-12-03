@@ -1,0 +1,13 @@
+[package]
+name = "auto-wifi"
+version = "0.1.0"
+edition = "2024"
+license = "BSD-2-Clause"
+
+[dependencies]
+form_urlencoded = "1"
+mdns-sd = "0.22.0"
+tiny_http = "0.12"
+
+[profile.release]
+strip = true

@@ -1,0 +1,9 @@
+# Rust's bundled linker: cross-builds for the Pi from macOS with no extra tools.
+[target.aarch64-unknown-linux-musl]
+linker = "rust-lld"
+
+[target.armv7-unknown-linux-musleabihf]
+linker = "rust-lld"
+
+[target.arm-unknown-linux-musleabihf]
+linker = "rust-lld"
