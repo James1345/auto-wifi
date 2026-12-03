@@ -5,8 +5,9 @@ Wants=NetworkManager.service
 
 [Service]
 Type=simple
-# Optional: --ssid NAME --password 8to63chars --callback /usr/local/bin/wifi-state.sh
-ExecStart=/usr/local/bin/auto-wifi --timeout 30
+# Package install: options come from /etc/default/auto-wifi. `auto-wifi --install` rewrites this line instead.
+EnvironmentFile=-/etc/default/auto-wifi
+ExecStart=/usr/bin/auto-wifi $AUTO_WIFI_OPTS
 Restart=on-failure
 # Clean up the hotspot if stopped while it's running
 ExecStopPost=-/usr/bin/nmcli con delete auto-wifi-ap

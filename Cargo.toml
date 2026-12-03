@@ -3,6 +3,7 @@ name = "auto-wifi"
 version = "0.1.0"
 edition = "2024"
 license = "BSD-2-Clause"
+description = "Wi-Fi setup hotspot with a captive portal whenever a Raspberry Pi has no network"
 
 [dependencies]
 form_urlencoded = "1"
@@ -11,3 +12,18 @@ tiny_http = "0.12"
 
 [profile.release]
 strip = true
+
+# `cargo deb --target <triple>`; see README
+[package.metadata.deb]
+maintainer = "James Hodgson-McMahon <james1345@googlemail.com>"
+depends = "network-manager"
+section = "net"
+extended-description = "Starts a Pi-Setup-XXXX hotspot with a sign-in page for picking a Wi-Fi network when no ethernet or Wi-Fi connection exists for 30s. Configure in /etc/default/auto-wifi."
+maintainer-scripts = "debian/"
+systemd-units = { enable = true }
+assets = [
+    ["target/release/auto-wifi", "usr/bin/", "755"],
+    ["led.sh", "usr/lib/auto-wifi/", "755"],
+    # root-only: may hold the hotspot password
+    ["debian/default", "etc/default/auto-wifi", "600"],
+]

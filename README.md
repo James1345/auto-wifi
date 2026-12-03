@@ -25,6 +25,18 @@ Example callback:
     # $1 is HOTSPOT, CONNECTING or CONNECTED
     logger "wifi state: $1"
 
+## Debian package
+    cargo install cargo-deb
+    cargo deb --target aarch64-unknown-linux-musl          # arm64; 32-bit Pi OS (armhf): arm-unknown-linux-musleabihf
+    scp target/debian/auto-wifi_*_arm64.deb pi@raspberrypi.local:
+    ssh pi@raspberrypi.local 'sudo apt install ./auto-wifi_*.deb'
+
+Pi OS armhf is ARMv6, so build 32-bit packages with the `arm-` target, not `armv7-`, or they won't run on a Pi Zero/1.
+Options live in `/etc/default/auto-wifi` (`AUTO_WIFI_OPTS`); edit it and `sudo systemctl restart auto-wifi`.
+The service is enabled on install with an open hotspot until you set `--password` there.
+If you used `--install` before, remove `/etc/systemd/system/auto-wifi.service` and `/usr/local/bin/auto-wifi` first,
+or they override the package.
+
 ## Quick install
     ./install.sh pi@raspberrypi.local --password 8to63chars   # plus any other options
 

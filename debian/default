@@ -1,0 +1,5 @@
+# auto-wifi options; apply with `sudo systemctl restart auto-wifi`.
+# --timeout SECS, --ssid NAME, --password PW (8-63 chars, WPA2; open hotspot if omitted), --callback SCRIPT
+# Quote values with spaces, e.g. AUTO_WIFI_OPTS="--ssid 'My Robot' --password 8to63chars --callback /usr/lib/auto-wifi/led.sh"
+# Keep the led.sh callback (or call it from yours) to show the state on the green LED.
+AUTO_WIFI_OPTS="--callback /usr/lib/auto-wifi/led.sh"

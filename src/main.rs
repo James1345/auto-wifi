@@ -13,7 +13,7 @@ const PAGE: &str = include_str!("portal.html");
 const IDLE_RETRY: Duration = Duration::from_secs(300);
 const BIN: &str = "/usr/local/bin/auto-wifi";
 const UNIT_PATH: &str = "/etc/systemd/system/auto-wifi.service";
-const UNIT: &str = include_str!("../auto-wifi.service");
+const UNIT: &str = include_str!("../debian/auto-wifi.service");
 const LED_SCRIPT: &str = "/usr/local/lib/auto-wifi/led.sh";
 const LED: &str = include_str!("../led.sh");
 
