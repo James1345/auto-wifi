@@ -1,0 +1,45 @@
+# Push a tag like v0.1.0 (matching Cargo.toml's version) to build the .debs, attach them to a GitHub Release
+# and publish the signed apt repo to GitHub Pages. Needs secret APT_GPG_PRIVATE_KEY and Pages source "GitHub Actions".
+name: release
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add aarch64-unknown-linux-musl arm-unknown-linux-musleabihf
+      - run: cargo install cargo-deb --locked
+      - run: cargo test
+      # arm- not armv7-: Pi OS armhf is ARMv6
+      - run: |
+          cargo deb --target aarch64-unknown-linux-musl
+          cargo deb --target arm-unknown-linux-musleabihf
+      - run: gh release create "$GITHUB_REF_NAME" target/debian/*.deb --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+      # shortcut: the repo only holds the latest release (each deploy replaces the site), so apt can't pin older versions
+      - name: Build signed flat apt repo
+        env:
+          KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+        run: |
+          echo "$KEY" | gpg --batch --import
+          mkdir site && cp target/debian/*.deb site/ && cd site
+          apt-ftparchive packages . > Packages
+          gzip -k9 Packages
+          apt-ftparchive -o APT::FTPArchive::Release::Origin=auto-wifi -o APT::FTPArchive::Release::Label=auto-wifi release . > Release
+          gpg --batch --yes --clearsign -o InRelease Release
+          gpg --batch --yes -abs -o Release.gpg Release
+          gpg --export > auto-wifi.gpg
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4

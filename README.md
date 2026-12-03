@@ -25,6 +25,28 @@ Example callback:
     # $1 is HOTSPOT, CONNECTING or CONNECTED
     logger "wifi state: $1"
 
+## Install with apt
+    sudo curl -fsSLo /usr/share/keyrings/auto-wifi.gpg https://james1345.github.io/auto-wifi/auto-wifi.gpg
+    echo "deb [signed-by=/usr/share/keyrings/auto-wifi.gpg] https://james1345.github.io/auto-wifi ./" | sudo tee /etc/apt/sources.list.d/auto-wifi.list
+    sudo apt update && sudo apt install auto-wifi
+
+Then set options as below. Upgrades come with `sudo apt upgrade`.
+
+## Releasing
+Bump `version` in Cargo.toml, commit, then `git tag v0.1.0 && git push origin v0.1.0` (same version). The release
+workflow builds both .debs, attaches them to a GitHub Release and publishes the signed apt repo to GitHub Pages.
+
+One-time setup:
+1. Make a signing key with no passphrase and copy the private half:
+   `gpg --batch --passphrase '' --quick-gen-key "auto-wifi apt repo <james1345@googlemail.com>" ed25519 sign never`, then
+   `gpg --armor --export-secret-keys "auto-wifi apt repo" | pbcopy`
+2. Repo Settings > Secrets and variables > Actions: add secret `APT_GPG_PRIVATE_KEY` with that.
+3. Settings > Pages: Source "GitHub Actions".
+4. Settings > Environments > github-pages > Deployment branches and tags: add tag rule `v*` (by default only `main` may
+   deploy, so tag runs fail).
+
+Keep a backup of the key: losing it means every user has to fetch a new `auto-wifi.gpg`.
+
 ## Debian package
     cargo install cargo-deb
     cargo deb --target aarch64-unknown-linux-musl          # arm64; 32-bit Pi OS (armhf): arm-unknown-linux-musleabihf
