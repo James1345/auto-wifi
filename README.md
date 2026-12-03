@@ -59,7 +59,15 @@ The service is enabled on install with an open hotspot until you set `--password
 If you used `--install` before, remove `/etc/systemd/system/auto-wifi.service` and `/usr/local/bin/auto-wifi` first,
 or they override the package.
 
-## Quick install
+## Install without apt (single binary)
+On the Pi:
+
+    curl -fsSLo auto-wifi https://james1345.github.io/auto-wifi/auto-wifi-$(dpkg --print-architecture)
+    chmod +x auto-wifi && ./auto-wifi --install --password 8to63chars   # plus any other options
+
+Also attached to each GitHub Release. See Install below for what `--install` does.
+
+## Quick install from source
     ./install.sh pi@raspberrypi.local --password 8to63chars   # plus any other options
 
 Detects the Pi's architecture, builds, copies it over and runs `--install`, asking for ssh/sudo passwords as needed.
