@@ -29,14 +29,12 @@ jobs:
           mkdir dist && cp target/debian/*.deb dist/
           cp target/aarch64-unknown-linux-musl/release/auto-wifi dist/auto-wifi-arm64
           cp target/arm-unknown-linux-musleabihf/release/auto-wifi dist/auto-wifi-armhf
-      - run: gh release create "$GITHUB_REF_NAME" dist/* --generate-notes
-        env:
-          GH_TOKEN: ${{ github.token }}
       # shortcut: the repo only holds the latest release (each deploy replaces the site), so apt can't pin older versions
       - name: Build signed flat apt repo
         env:
           KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
         run: |
+          sudo apt-get update -q && sudo apt-get install -y apt-utils # apt-ftparchive; not on the runner image
           echo "$KEY" | gpg --batch --import
           cp -r dist site && cd site
           apt-ftparchive packages . > Packages
@@ -49,3 +47,7 @@ jobs:
         with:
           path: site
       - uses: actions/deploy-pages@v4
+      # last, so a failed run leaves no half-made release
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
